@@ -3,5 +3,5 @@
 .venv/
 # Les fichiers temporaires que Python crée tout seul.
 __pycache__/
-# Les secrets, comme la future clé de Claude.
+# Les fichiers de secrets, par sécurité (la clé Gemini est dans le coffre de Windows).
 .env

@@ -4,3 +4,4 @@ pywebview==6.2.1       # la fenêtre de bureau
 faster-whisper==1.2.1  # transforme la voix en texte
 sounddevice==0.5.6     # le micro
 numpy==2.5.5           # les calculs sur le son
+keyring==25.7.0        # le coffre de mots de passe de Windows

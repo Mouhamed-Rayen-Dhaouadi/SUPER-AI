@@ -10,8 +10,13 @@ async function converser() { // « async » = peut attendre sans bloquer la fen�
     await pywebview.api.ecouter(); // appelle Python et attend que tu aies fini de parler
     changerEtat("reflexion"); // cercle violet
     const texte = await pywebview.api.transcrire(); // appelle Python et attend le texte
-    parler(texte || "Sorry, I did not hear you."); // dit le texte, « ou sinon » s'excuse
-  } catch (erreur) { // « si ça casse » (par exemple : micro débranché)
+    if (texte) { // si tu as dit quelque chose
+      statut.textContent = "« " + texte + " »"; // montre ce que JARVIS a compris
+      parler(await pywebview.api.repondre(texte)); // attend la réponse de Gemini, puis la dit
+    } else { // sinon (silence)
+      parler("Sorry, I did not hear you."); // JARVIS s'excuse
+    } // fin de si
+  } catch (erreur) { // « si ça casse » (par exemple : pas d'Internet)
     changerEtat("repos"); // retour au cercle bleu
     statut.textContent = "Erreur : " + erreur.message; // affiche le problème sous le cercle
   } finally { // « dans tous les cas », à la fin
