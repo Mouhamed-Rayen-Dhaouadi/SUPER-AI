@@ -1,0 +1,48 @@
+/* L'apparence de JARVIS : couleurs, tailles et positions. */
+
+* { /* pour tous les éléments de la page */
+  box-sizing: border-box; /* la taille comprend la bordure et l'espace intérieur */
+  margin: 0; /* aucune marge automatique */
+} /* fin de * */
+
+body { /* toute la page */
+  height: 100vh; /* prend toute la hauteur de la fenêtre */
+  display: flex; /* range les éléments les uns après les autres */
+  flex-direction: column; /* de haut en bas */
+  align-items: center; /* centrés dans la largeur */
+  /* Le fond : un dégradé rond, bleu au milieu et presque noir au bord. */
+  background: radial-gradient(circle at 50% 42%, #0b1a30, #050a14 70%);
+  color: #cfe6ff; /* texte bleu très clair */
+  font-family: "Segoe UI", sans-serif; /* la police de Windows, sinon une police simple */
+  overflow: hidden; /* pas de barre de défilement */
+  user-select: none; /* on ne peut pas sélectionner le texte avec la souris */
+} /* fin de body */
+
+#visage { /* la zone de dessin (« # » = l'élément qui a cet id) */
+  flex: 1; /* prend toute la place libre en hauteur */
+  width: 100%; /* toute la largeur */
+  min-height: 0; /* peut rétrécir si la fenêtre est petite */
+} /* fin de #visage */
+
+#statut { /* le texte sous le cercle */
+  padding: 8px 20px 20px; /* espace autour : en haut, sur les côtés, en bas */
+  font-size: 18px; /* taille des lettres */
+  letter-spacing: 0.04em; /* lettres un peu espacées */
+  text-align: center; /* texte centré, même sur deux lignes */
+} /* fin de #statut */
+
+#parler { /* le bouton Parler */
+  margin-bottom: 32px; /* espace sous le bouton */
+  padding: 12px 36px; /* espace à l'intérieur : haut et bas, puis gauche et droite */
+  border: none; /* pas de bordure */
+  border-radius: 24px; /* coins arrondis */
+  background: #40b4ff; /* fond bleu */
+  color: #050a14; /* texte foncé, facile à lire sur le bleu */
+  font: inherit; /* la même police que la page */
+  font-weight: 600; /* en gras */
+  cursor: pointer; /* la souris devient une main */
+} /* fin de #parler */
+
+#parler:hover { background: #6cc6ff; } /* souris dessus : bleu plus clair */
+#parler:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; } /* choisi au clavier */
+#parler:disabled { opacity: 0.4; cursor: default; } /* désactivé : plus pâle */

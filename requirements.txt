@@ -1,0 +1,6 @@
+# Les librairies du projet.
+# Pour les installer : python -m pip install -r requirements.txt
+pywebview==6.2.1       # la fenêtre de bureau
+faster-whisper==1.2.1  # transforme la voix en texte
+sounddevice==0.5.6     # le micro
+numpy==2.5.5           # les calculs sur le son

@@ -1,0 +1,7 @@
+# Ce que Git ne doit pas enregistrer.
+# L'environnement Python : très gros, et facile à recréer.
+.venv/
+# Les fichiers temporaires que Python crée tout seul.
+__pycache__/
+# Les secrets, comme la future clé de Claude.
+.env

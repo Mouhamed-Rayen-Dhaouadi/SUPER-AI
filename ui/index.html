@@ -1,0 +1,22 @@
+<!DOCTYPE html> <!-- annonce une page HTML moderne -->
+<html lang="fr"> <!-- début de la page, en français -->
+<head> <!-- les réglages de la page, invisibles à l'écran -->
+  <meta charset="utf-8"> <!-- permet d'écrire des accents -->
+  <!-- Adapte la page à la largeur de la fenêtre. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS</title> <!-- le titre de la page -->
+  <link rel="stylesheet" href="style.css"> <!-- charge les couleurs et la mise en page -->
+</head> <!-- fin des réglages -->
+<body> <!-- tout ce qu'on voit dans la fenêtre -->
+  <canvas id="visage" aria-hidden="true"></canvas> <!-- la zone où visage.js dessine le cercle -->
+  <!-- Le texte d'état. Ne rien mettre dedans : visage.js remplace tout son contenu. -->
+  <p id="statut" role="status"></p>
+  <button id="parler">Parler</button> <!-- le bouton ; pont.js réagit au clic -->
+
+  <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
+  <script src="etats.js"></script> <!-- les réglages de chaque état -->
+  <script src="visage.js"></script> <!-- dessine le cercle -->
+  <script src="bouche.js"></script> <!-- la voix de JARVIS -->
+  <script src="pont.js"></script> <!-- relie le bouton, Python et la voix -->
+</body> <!-- fin de la partie visible -->
+</html> <!-- fin de la page -->
