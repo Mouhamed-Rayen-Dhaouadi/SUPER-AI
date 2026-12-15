@@ -16,6 +16,7 @@ SILENCE = 1.2  # secondes de silence qui veulent dire « j'ai fini de parler »
 # Des exemples d'ordres pour Whisper : « Ouvre Word, Ouvre WhatsApp... », tirés de ta liste.
 # Sans eux, il comprenait « Ouvre l'ordre » à la place de « Ouvre Word ».
 INDICES = ", ".join(f"Ouvre {nom}" for nom in mains.LISTE)  # join = colle tout avec des virgules
+INDICES += ", Lis mon cours, Résume mon rapport"  # += ajoute à la fin : pour les documents
 
 modele = WhisperModel(  # charge Whisper une seule fois, au démarrage
     "base",  # la taille du modèle : assez petit pour ton PC

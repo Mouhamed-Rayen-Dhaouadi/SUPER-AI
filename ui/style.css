@@ -31,6 +31,20 @@ body { /* toute la page */
   text-align: center; /* texte centré, même sur deux lignes */
 } /* fin de #statut */
 
+#reponse { /* la réponse écrite de JARVIS */
+  max-width: 100%; /* jamais plus large que la fenêtre ; un texte court reste au centre */
+  max-height: 40vh; /* au maximum 40 % de la hauteur de la fenêtre */
+  margin-bottom: 20px; /* espace avant le bouton */
+  padding: 0 24px; /* espace à gauche et à droite */
+  overflow-y: auto; /* si le texte est trop long, on peut le faire défiler */
+  scrollbar-width: thin; /* la barre de défilement est fine... */
+  scrollbar-color: #40b4ff transparent; /* ...et bleue, sur un fond invisible */
+  font-size: 15px; /* lettres un peu plus petites que l'état */
+  line-height: 1.5; /* lignes espacées, plus faciles à lire */
+  user-select: text; /* ici, on peut sélectionner le texte, pour le copier */
+} /* fin de #reponse */
+#reponse:empty { display: none; } /* vide : elle disparaît et ne prend pas de place */
+
 #parler { /* le bouton Parler */
   margin-bottom: 32px; /* espace sous le bouton */
   padding: 12px 36px; /* espace à l'intérieur : haut et bas, puis gauche et droite */

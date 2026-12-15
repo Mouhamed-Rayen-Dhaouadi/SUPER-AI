@@ -1,10 +1,12 @@
 // Le pont : un clic sur Parler enchaîne écouter, réfléchir et répondre.
 
 const boutonParler = document.getElementById("parler"); // trouve le bouton dans la page
+const zoneReponse = document.getElementById("reponse"); // trouve la zone de la réponse écrite
 
 async function converser() { // « async » = peut attendre sans bloquer la fenêtre
   speechSynthesis.cancel(); // JARVIS se tait, sinon il s'écouterait lui-même
   boutonParler.disabled = true; // bloque le bouton, pour ne pas écouter deux fois à la fois
+  zoneReponse.textContent = ""; // efface la réponse précédente
   try { // « essaie » ce qui suit
     changerEtat("ecoute"); // cercle vert
     await pywebview.api.ecouter(); // appelle Python et attend que tu aies fini de parler
@@ -12,7 +14,9 @@ async function converser() { // « async » = peut attendre sans bloquer la fen�
     const texte = await pywebview.api.transcrire(); // appelle Python et attend le texte
     if (texte) { // si tu as dit quelque chose
       statut.textContent = "« " + texte + " »"; // montre ce que JARVIS a compris
-      parler(await pywebview.api.repondre(texte)); // attend la réponse de Gemini, puis la dit
+      const reponse = await pywebview.api.repondre(texte); // attend la réponse de Gemini
+      zoneReponse.textContent = reponse; // l'écrit sous le cercle
+      parler(reponse); // et la dit à voix haute
     } else { // sinon (silence)
       parler("Sorry, I did not hear you."); // JARVIS s'excuse
     } // fin de si
