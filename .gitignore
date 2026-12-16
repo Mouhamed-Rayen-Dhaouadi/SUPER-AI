@@ -5,3 +5,5 @@
 __pycache__/
 # Les fichiers de secrets, par sécurité (la clé Gemini est dans le coffre de Windows).
 .env
+# Les nombres tirés de ta voix : personnels, ils restent sur ton PC.
+*.npz
