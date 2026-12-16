@@ -3,6 +3,7 @@
 import os  # fournie avec Python ; sert ici à régler une option de numpy
 from collections import deque  # une liste qui oublie toute seule ses plus vieux éléments
 from pathlib import Path  # fournie avec Python ; sert à écrire des chemins de fichiers
+from queue import Queue  # une boîte : on y dépose des choses d'un côté, on les prend de l'autre
 
 os.environ["OPENBLAS_NUM_THREADS"] = "1"  # à écrire avant numpy : il prend bien moins de mémoire
 
@@ -53,12 +54,19 @@ def guetter(duree=float("inf"), seuil=SEUIL):  # une durée en secondes ; inf = 
     suite = deque([SILENCE] * 16, maxlen=16)  # les 16 dernières empreintes ; du silence au départ
     meilleure = 0.0  # la meilleure note trouvée
     reste = duree * FREQUENCE  # ce qu'il reste à écouter
-    # Allume le micro. « with » l'éteint toujours à la fin.
-    with sd.InputStream(samplerate=FREQUENCE, channels=1, dtype="float32") as micro:
+    boite = Queue()  # le micro y dépose le son, la boucle plus bas le prend
+    micro = sd.InputStream(  # prépare le micro
+        samplerate=FREQUENCE,  # 16000 mesures par seconde
+        channels=1,  # un seul canal
+        dtype="float32",  # des nombres à virgule
+        blocksize=PAS,  # un morceau dure 0,08 seconde
+        callback=lambda morceau, *_: boite.put(morceau[:, 0].copy()),  # dépose chaque morceau
+    )  # fin des réglages du micro
+    with micro:  # allume le micro, et l'éteint toujours à la fin
         while reste > 0 and meilleure < seuil:  # jusqu'à la fin du temps, ou jusqu'à la phrase
-            morceau, _ = micro.read(PAS)  # lit 0,08 seconde de son
+            morceau = boite.get(timeout=5)  # prend un morceau ; erreur si rien ne vient en 5 s
             reste -= PAS  # il reste moins de temps
-            son = np.concatenate([son[PAS:], morceau[:, 0]])  # oublie le plus vieux, ajoute le neuf
+            son = np.concatenate([son[PAS:], morceau])  # oublie le plus vieux, ajoute le neuf
             if np.abs(son).max() < CALME:  # c'est le silence
                 suite.append(SILENCE)  # son empreinte est déjà connue...
                 continue  # ...donc rien à calculer : le PC se repose

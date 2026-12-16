@@ -1,4 +1,4 @@
-// Le pont : un clic sur Parler enchaîne écouter, réfléchir et répondre.
+// Le pont : un clic sur Parler, ou « Hey Jarvis », enchaîne écouter, réfléchir et répondre.
 
 const boutonParler = document.getElementById("parler"); // trouve le bouton dans la page
 const zoneReponse = document.getElementById("reponse"); // trouve la zone de la réponse écrite
@@ -29,3 +29,11 @@ async function converser() { // « async » = peut attendre sans bloquer la fen�
 } // fin de converser
 
 boutonParler.addEventListener("click", converser); // à chaque clic, lance converser
+
+function appeler() { // lancée par app.py quand tu dis « Hey Jarvis »
+  // Vrai si JARVIS parle encore, ou s'il a fini depuis moins d'une seconde (« || » = ou).
+  const ilParle = speechSynthesis.speaking || Date.now() - finVoix < 1000;
+  const ditSonNom = zoneReponse.textContent.toLowerCase().includes("jarvis"); // « JARVIS » y est ?
+  if (ilParle && ditSonNom) return; // sa propre voix l'a réveillé : on ne fait rien
+  boutonParler.click(); // sinon, clique à ta place (sans effet si JARVIS t'écoute déjà)
+} // fin de appeler
