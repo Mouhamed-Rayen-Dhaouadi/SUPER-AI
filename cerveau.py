@@ -6,6 +6,7 @@ from collections import deque  # une liste qui oublie ses plus anciens élément
 from datetime import datetime  # donne la date et l'heure
 from urllib.error import HTTPError  # l'erreur qui arrive quand un site répond « non »
 
+import accueil  # notre fichier accueil.py : la blague que JARVIS vient de dire
 import cle  # notre fichier cle.py : garde la clé Gemini
 import mains  # notre fichier mains.py : ouvre les apps et les sites de ta liste
 import yeux  # notre fichier yeux.py : lit les documents de ton dossier
@@ -50,7 +51,8 @@ def envoyer(conversation):  # conversation = la liste de tout ce qui s'est dit, 
     heure = datetime.now().strftime("%A %d %B %Y, %H:%M")  # ex. : Tuesday 15 December 2026, 14:30
     demande = {  # tout ce qu'on envoie à Gemini
         "model": MODELE,  # le modèle choisi plus haut
-        "system_instruction": CONSIGNES + f"It is now {heure}.",  # les règles, puis l'heure
+        # Les règles, puis l'heure, puis la blague d'accueil, s'il y en a une.
+        "system_instruction": CONSIGNES + f"It is now {heure}." + accueil.rappel(),
         "tools": [mains.OUTIL, yeux.outil()],  # les actions que Gemini a le droit de demander
         "input": conversation,  # les anciens échanges, puis le nouveau
         "store": False,  # demande à Google de ne pas garder la conversation : JARVIS s'en charge

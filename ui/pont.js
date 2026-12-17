@@ -30,10 +30,17 @@ async function converser() { // « async » = peut attendre sans bloquer la fen�
 
 boutonParler.addEventListener("click", converser); // à chaque clic, lance converser
 
-function appeler() { // lancée par app.py quand tu dis « Hey Jarvis »
+async function appeler() { // lancée par app.py quand tu dis « Hey Jarvis »
+  await voixPretes; // utile juste après l'ouverture : attend que la voix de George soit prête
   // Vrai si JARVIS parle encore, ou s'il a fini depuis moins d'une seconde (« || » = ou).
   const ilParle = speechSynthesis.speaking || Date.now() - finVoix < 1000;
   const ditSonNom = zoneReponse.textContent.toLowerCase().includes("jarvis"); // « JARVIS » y est ?
   if (ilParle && ditSonNom) return; // sa propre voix l'a réveillé : on ne fait rien
-  boutonParler.click(); // sinon, clique à ta place (sans effet si JARVIS t'écoute déjà)
+  if (ilParle || boutonParler.disabled) { // il te parle, ou il t'écoute déjà : pas de blague
+    boutonParler.click(); // clique à ta place : il se tait et t'écoute (sans effet s'il écoute)
+    return; // c'est fini
+  } // fin de si
+  const blague = await pywebview.api.accueillir(); // demande une phrase drôle à Python
+  zoneReponse.textContent = blague; // l'écrit sous le cercle
+  parler(blague, () => boutonParler.click()); // la dit ; ensuite, clique à ta place
 } // fin de appeler
