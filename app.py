@@ -12,6 +12,7 @@ import accueil  # notre fichier accueil.py : les phrases d'accueil de JARVIS
 import cerveau  # notre fichier cerveau.py : parle avec Gemini
 import cle  # notre fichier cle.py : garde la clé Gemini
 import oreille  # notre fichier oreille.py ; Whisper commence à se charger à ce moment
+import scene  # notre fichier scene.py : la scène de la vidéo
 import sonnette  # notre fichier sonnette.py : reçoit les appels du veilleur
 
 
@@ -29,6 +30,8 @@ class Pont:  # une classe regroupe des fonctions et garde des informations
         return oreille.transcrire(self._son)  # renvoie le texte à la page
 
     def repondre(self, texte):  # appelée par pont.js, avec le texte de ta phrase
+        if scene.demandee(texte):  # « something artistic » : Gemini n'est pas appelé
+            return scene.lancer()  # ouvre VS Code et renvoie la phrase de JARVIS
         return cerveau.repondre(texte)  # renvoie la réponse de Gemini à la page
 
 
