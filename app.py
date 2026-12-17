@@ -8,7 +8,7 @@ import threading  # fournie avec Python ; sert à faire deux choses en même tem
 
 import webview  # pywebview : affiche une page web dans une fenêtre de bureau
 
-import accueil  # notre fichier accueil.py : les phrases drôles de JARVIS
+import accueil  # notre fichier accueil.py : les phrases d'accueil de JARVIS
 import cerveau  # notre fichier cerveau.py : parle avec Gemini
 import cle  # notre fichier cle.py : garde la clé Gemini
 import oreille  # notre fichier oreille.py ; Whisper commence à se charger à ce moment
@@ -19,7 +19,7 @@ class Pont:  # une classe regroupe des fonctions et garde des informations
     """Ce que la page a le droit de demander à Python, et rien d'autre."""
 
     def accueillir(self):  # appelée par pont.js, quand tu dis « Hey Jarvis »
-        return accueil.choisir()  # renvoie une phrase drôle à la page
+        return accueil.choisir()  # renvoie une phrase d'accueil à la page
 
     def ecouter(self):  # appelée par pont.js ; « self » = cet objet lui-même
         # Écoute le micro et garde le son ; le « _ » du nom le cache à la page.

@@ -36,11 +36,11 @@ async function appeler() { // lancée par app.py quand tu dis « Hey Jarvis »
   const ilParle = speechSynthesis.speaking || Date.now() - finVoix < 1000;
   const ditSonNom = zoneReponse.textContent.toLowerCase().includes("jarvis"); // « JARVIS » y est ?
   if (ilParle && ditSonNom) return; // sa propre voix l'a réveillé : on ne fait rien
-  if (ilParle || boutonParler.disabled) { // il te parle, ou il t'écoute déjà : pas de blague
+  if (ilParle || boutonParler.disabled) { // il te parle, ou il t'écoute déjà : pas d'accueil
     boutonParler.click(); // clique à ta place : il se tait et t'écoute (sans effet s'il écoute)
     return; // c'est fini
   } // fin de si
-  const blague = await pywebview.api.accueillir(); // demande une phrase drôle à Python
-  zoneReponse.textContent = blague; // l'écrit sous le cercle
-  parler(blague, () => boutonParler.click()); // la dit ; ensuite, clique à ta place
+  const accueil = await pywebview.api.accueillir(); // demande une phrase d'accueil à Python
+  zoneReponse.textContent = accueil; // l'écrit sous le cercle
+  parler(accueil, () => boutonParler.click()); // la dit ; ensuite, clique à ta place
 } // fin de appeler
