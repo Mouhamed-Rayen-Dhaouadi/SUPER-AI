@@ -48,12 +48,10 @@ def noter(suite):  # reçoit les 16 dernières empreintes, soit environ 2 second
 SILENCE = empreinte(np.zeros(FENETRE, "float32"))  # l'empreinte du silence, calculée une seule fois
 
 
-def guetter(duree=float("inf"), seuil=SEUIL):  # une durée en secondes ; inf = sans fin
-    """Écoute jusqu'à entendre « Hey Jarvis ». Renvoie la meilleure note trouvée."""
+def guetter(continuer=lambda: True):  # une fonction qui répond True tant qu'il faut écouter
+    """Écoute jusqu'à « Hey Jarvis » et renvoie sa note. Renvoie 0 si on l'arrête avant."""
     son = np.zeros(FENETRE, "float32")  # les dernières 0,78 seconde de son
     suite = deque([SILENCE] * 16, maxlen=16)  # les 16 dernières empreintes ; du silence au départ
-    meilleure = 0.0  # la meilleure note trouvée
-    reste = duree * FREQUENCE  # ce qu'il reste à écouter
     boite = Queue()  # le micro y dépose le son, la boucle plus bas le prend
     micro = sd.InputStream(  # prépare le micro
         samplerate=FREQUENCE,  # 16000 mesures par seconde
@@ -63,16 +61,17 @@ def guetter(duree=float("inf"), seuil=SEUIL):  # une durée en secondes ; inf = 
         callback=lambda morceau, *_: boite.put(morceau[:, 0].copy()),  # dépose chaque morceau
     )  # fin des réglages du micro
     with micro:  # allume le micro, et l'éteint toujours à la fin
-        while reste > 0 and meilleure < seuil:  # jusqu'à la fin du temps, ou jusqu'à la phrase
+        while continuer():  # la question est reposée 12 fois par seconde
             morceau = boite.get(timeout=5)  # prend un morceau ; erreur si rien ne vient en 5 s
-            reste -= PAS  # il reste moins de temps
             son = np.concatenate([son[PAS:], morceau])  # oublie le plus vieux, ajoute le neuf
             if np.abs(son).max() < CALME:  # c'est le silence
                 suite.append(SILENCE)  # son empreinte est déjà connue...
                 continue  # ...donc rien à calculer : le PC se repose
             suite.append(empreinte(son))  # ajoute l'empreinte de maintenant
-            meilleure = max(meilleure, noter(suite))  # garde la plus haute note
-    return meilleure  # donne la note à celui qui a appelé la fonction
+            note = noter(suite)  # est-ce que ça ressemble à « Hey Jarvis » ?
+            if note >= SEUIL:  # oui, assez
+                return note  # donne la note ; le micro s'éteint ici
+    return 0  # « continuer » a répondu non ; le micro est déjà éteint
 
 
 if __name__ == "__main__":  # seulement si on lance reveil.py directement, pour le tester

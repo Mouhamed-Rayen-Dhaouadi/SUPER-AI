@@ -7,3 +7,5 @@ numpy==2.5.5           # les calculs sur le son
 keyring==25.7.0        # le coffre de mots de passe de Windows
 pypdf==7.4.0           # lit le texte des PDF
 onnxruntime==1.32.0    # fait tourner les petits modèles du réveil
+pystray==0.19.5        # l'icône près de l'horloge
+pillow==13.0.0         # dessine l'icône

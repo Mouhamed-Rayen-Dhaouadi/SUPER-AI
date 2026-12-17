@@ -29,7 +29,7 @@ class Pont:  # une classe regroupe des fonctions et garde des informations
 
 
 def attendre_appels(fenetre, appels):  # tourne à côté, pendant que la fenêtre est ouverte
-    """À chaque « Hey Jarvis », montre la fenêtre et écoute ta question."""
+    """À chaque coup de sonnette, montre la fenêtre. Pour « Hey Jarvis », écoute aussi."""
     fenetre.events.loaded.wait()  # attend que la page soit prête
     from System import Action  # un outil de Windows, disponible une fois la fenêtre ouverte
 
@@ -39,17 +39,18 @@ def attendre_appels(fenetre, appels):  # tourne à côté, pendant que la fenêt
         fenetre.native.TopMost = False  # ...mais sans la bloquer devant
 
     while True:  # recommence toujours ; s'arrête avec JARVIS
-        appels.accept().close()  # attend un coup de sonnette du veilleur
+        message = sonnette.attendre(appels)  # attend un coup de sonnette, et lit son message
         fenetre.restore()  # remet la fenêtre à l'écran, si elle était réduite
         # Invoke = la fenêtre le fait elle-même. Le faire d'ici pourrait figer JARVIS.
         fenetre.native.Invoke(Action(passer_devant))
-        fenetre.evaluate_js("appeler()")  # lance la fonction appeler() de pont.js
+        if message == sonnette.ECOUTE:  # c'est « Hey Jarvis » : il faut aussi écouter
+            fenetre.evaluate_js("appeler()")  # lance la fonction appeler() de pont.js
 
 
 def main():  # tout ce qu'il faut faire au lancement
     appels = sonnette.installer()  # installe la sonnette, pour entendre le veilleur
     if not appels:  # il y en a déjà une : JARVIS est déjà ouvert
-        sonnette.sonner()  # on le réveille...
+        sonnette.sonner(sonnette.MONTRE)  # on lui demande de se montrer...
         return  # ...au lieu d'ouvrir une deuxième fenêtre
     if not cle.lire():  # pas de clé dans le coffre : c'est le premier lancement
         # Lance cle.py à part (sa petite fenêtre) et attend qu'il se ferme.
