@@ -34,7 +34,7 @@ OPTIONS = (  # les réglages de cet Edge
 
 TOUCHES = {  # l'ordre que Gemini connaît : la touche du clavier
     "stop": 0xB3,  # la touche lecture/pause : la vidéo s'arrête, mais reste ouverte
-    "resume": 0xB3,  # la même touche : la vidéo repart
+    "continue": 0xB3,  # la même touche : la vidéo repart
     "mute_or_unmute": 0xAD,  # coupe le son, ou le remet
 }  # fin des touches
 VOLUMES = {"volume_up": 10, "volume_down": -10}  # l'ordre : de combien bouger le volume
@@ -66,6 +66,7 @@ OUTILS = [  # les quatre fiches de ce fichier
     fiche(  # commander
         "control_playback",  # le nom de l'action
         "Control what is playing. 'stop' pauses the video and keeps its window open. "  # quand
+        "'continue' plays it again after a stop. "  # relancer
         "Use volume_up or volume_down only when the user gives no number.",  # sans nombre
         ("action", {"type": "string", "enum": ORDRES}),  # un ordre de la liste
     ),  # fin de cette fiche
