@@ -1,4 +1,4 @@
-"""Les vidéos de JARVIS : chercher sur YouTube, lancer une vidéo, pause, suivante, volume."""
+"""Les vidéos de JARVIS : chercher sur YouTube, lancer une vidéo, stop, suivante, volume."""
 
 import ctypes  # fournie avec Python ; sert ici à appuyer sur une touche du clavier
 import html  # fournie avec Python ; remet les titres au propre (« &amp; » devient « & »)
@@ -14,6 +14,7 @@ from urllib.parse import urlencode  # écrit une recherche dans une adresse (esp
 
 import cle  # notre fichier cle.py : garde la clé YouTube
 import fenetres  # notre fichier fenetres.py : ouvre et ferme les fenêtres
+import volume  # notre fichier volume.py : règle le volume du PC
 
 RECHERCHE = "https://www.googleapis.com/youtube/v3/search?"  # le service officiel de YouTube
 SITE = "https://www.youtube.com/"  # le début de toutes les pages de YouTube
@@ -31,12 +32,12 @@ OPTIONS = (  # les réglages de cet Edge
     "--disable-features=msImplicitSignin",  # ne relie pas ton compte Microsoft tout seul
 )  # fin des réglages
 
-TOUCHES = {  # l'ordre que Gemini connaît : la touche du clavier, et combien de fois appuyer
-    "pause_or_resume": (0xB3, 1),  # la touche lecture/pause ; la même pour les deux
-    "volume_up": (0xAF, 5),  # une fois = 2 %, donc 5 fois = 10 % plus fort
-    "volume_down": (0xAE, 5),  # 10 % moins fort
-    "mute_or_unmute": (0xAD, 1),  # coupe le son, ou le remet
+TOUCHES = {  # l'ordre que Gemini connaît : la touche du clavier
+    "stop": 0xB3,  # la touche lecture/pause : la vidéo s'arrête, mais reste ouverte
+    "resume": 0xB3,  # la même touche : la vidéo repart
+    "mute_or_unmute": 0xAD,  # coupe le son, ou le remet
 }  # fin des touches
+VOLUMES = {"volume_up": 10, "volume_down": -10}  # l'ordre : de combien bouger le volume
 
 suite = []  # les vidéos trouvées mais pas encore lancées, pour « next video »
 
@@ -57,13 +58,21 @@ def fiche(nom, description, precision):  # trois choses changent d'une action à
 
 
 MOTS = ("query", {"type": "string", "description": "What to look for on YouTube"})  # la recherche
-OUTILS = [  # les trois fiches de ce fichier
+NIVEAU = ("percent", {"type": "integer", "description": "From 0 to 100"})  # un volume précis
+ORDRES = ["next_video", *TOUCHES, *VOLUMES]  # tous les ordres que Gemini peut donner
+OUTILS = [  # les quatre fiches de ce fichier
     fiche("play_video", "Find a video or a song on YouTube and play it.", MOTS),  # lancer
     fiche("search_youtube", "Show YouTube results, so the user can choose.", MOTS),  # chercher
     fiche(  # commander
         "control_playback",  # le nom de l'action
-        "Control the video or music that is playing, or the volume of the PC.",  # quand
-        ("action", {"type": "string", "enum": ["next_video", *TOUCHES]}),  # un ordre de la liste
+        "Control what is playing. 'stop' pauses the video and keeps its window open. "  # quand
+        "Use volume_up or volume_down only when the user gives no number.",  # sans nombre
+        ("action", {"type": "string", "enum": ORDRES}),  # un ordre de la liste
+    ),  # fin de cette fiche
+    fiche(  # régler le volume sur un nombre
+        "set_volume",  # le nom de l'action
+        "Set the PC volume to an exact number, as in 'volume down to 15'.",  # quand l'utiliser
+        NIVEAU,  # le nombre demandé
     ),  # fin de cette fiche
 ]  # fin des fiches
 
@@ -147,16 +156,16 @@ def jouer(recherche):  # recherche = les mots choisis par Gemini
     return suivante()  # lance la première
 
 
-def commander(ordre):  # ordre = un nom de TOUCHES
-    """Passe à la vidéo suivante, ou appuie sur une touche : pause, volume..."""
+def commander(ordre):  # ordre = un mot de la liste ORDRES
+    """Passe à la vidéo suivante, bouge le volume, ou appuie sur une touche : stop, muet..."""
     if ordre == "next_video":  # ce n'est pas une touche
         return suivante()  # on lance la prochaine vidéo de la liste
+    if ordre in VOLUMES:  # monter ou baisser un peu
+        return volume.bouger(VOLUMES[ordre])  # +10 ou -10
     if ordre not in TOUCHES:  # la sécurité : seulement les touches de la liste
         return f"{ordre} is not possible."  # on n'appuie sur rien
-    touche, fois = TOUCHES[ordre]  # la touche, et le nombre de fois
-    for _ in range(fois):  # répète
-        ctypes.windll.user32.keybd_event(touche, 0, 0, 0)  # appuie sur la touche...
-        ctypes.windll.user32.keybd_event(touche, 0, 2, 0)  # ...et la relâche (2 = relâcher)
+    ctypes.windll.user32.keybd_event(TOUCHES[ordre], 0, 0, 0)  # appuie sur la touche...
+    ctypes.windll.user32.keybd_event(TOUCHES[ordre], 0, 2, 0)  # ...et la relâche (2 = relâcher)
     return f"Done: {ordre}."  # la touche a été envoyée
 
 
