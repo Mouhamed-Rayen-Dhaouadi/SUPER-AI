@@ -1,7 +1,9 @@
-"""Les fenêtres de Windows : les reconnaître, et les fermer comme avec la croix."""
+"""Les fenêtres de Windows : les reconnaître, les ouvrir dans Edge, et les fermer."""
 
 import ctypes  # fournie avec Python ; permet d'appeler les fonctions de Windows
+import subprocess  # fournie avec Python ; sert à lancer un autre programme
 import time  # fournie avec Python ; sert à attendre
+import winreg  # fournie avec Python ; lit les réglages de Windows
 from ctypes import wintypes  # les types de données de Windows : numéro de fenêtre, texte...
 from pathlib import Path  # fournie avec Python ; sert à lire des chemins
 from uuid import UUID  # fournie avec Python ; traduit les longs numéros d'identité de Windows
@@ -14,6 +16,7 @@ noyau.OpenProcess.restype = wintypes.HANDLE  # cette fonction donne un grand num
 
 FERMER = 0x0010  # le message « ferme-toi » : le même que la croix, l'app peut donc refuser
 LIRE_LE_NOM = 0x1000  # le droit minimum : lire le nom d'un programme, rien d'autre
+EDGE = r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe"  # où Windows note Edge
 PROPRIETAIRE = 4  # demande la fenêtre « mère » d'une petite fenêtre
 
 # Deux numéros fixés par Microsoft : la liste d'infos d'une fenêtre, et l'info « identité ».
@@ -84,12 +87,23 @@ def trouver(signe):  # signe = un morceau d'étiquette, ex. : |winword.exe|
     return trouvees  # la liste peut être vide
 
 
-def fermer(signe, patience=4):  # patience = le temps d'attente maximum, en secondes
-    """Demande aux fenêtres de se fermer ; dit combien il y en avait, et combien il en reste."""
-    cibles = trouver(signe)  # les fenêtres de cette app
+def ouvrir_edge(adresse, *options):  # options = des réglages en plus, s'il y en a
+    """Ouvre une page dans sa propre fenêtre Edge, sans onglets."""
+    edge = winreg.QueryValue(winreg.HKEY_LOCAL_MACHINE, EDGE)  # le chemin du programme
+    subprocess.Popen([edge, *options, f"--app={adresse}"])  # --app = une fenêtre sans onglets
+
+
+def demander_fermeture(cibles):  # cibles = une liste de fenêtres
+    """Envoie à chaque fenêtre le même message que la croix."""
     for fenetre in cibles:  # une par une
         if bureau.IsWindowEnabled(wintypes.HWND(fenetre)):  # faux si une question l'attend déjà
             bureau.PostMessageW(wintypes.HWND(fenetre), FERMER, 0, 0)  # comme un clic sur la croix
+
+
+def fermer(signe, patience=4):  # patience = le temps d'attente maximum, en secondes
+    """Demande aux fenêtres de se fermer ; dit combien il y en avait, et combien il en reste."""
+    cibles = trouver(signe)  # les fenêtres de cette app
+    demander_fermeture(cibles)  # leur demande de se fermer
     fin = time.monotonic() + patience  # l'heure à laquelle on arrête d'attendre
     restantes = cibles  # au début, elles sont toutes là
     while restantes and time.monotonic() < fin:  # tant qu'il en reste et qu'on a le temps

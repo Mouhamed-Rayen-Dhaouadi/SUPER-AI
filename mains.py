@@ -1,13 +1,11 @@
 """Les mains de JARVIS : ouvrent et ferment, mais seulement ce qui est dans ta liste."""
 
 import os  # permet de parler à Windows, par exemple pour ouvrir une app
-import subprocess  # fournie avec Python ; sert à lancer un autre programme
-import winreg  # fournie avec Python ; lit les réglages de Windows
 
 import fenetres  # notre fichier fenetres.py : reconnaît et ferme les fenêtres
+import videos  # notre fichier videos.py : YouTube
 
 APPS = "shell:AppsFolder\\"  # le dossier des apps de Windows (« \\ » compte pour un seul « \ »)
-EDGE = r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe"  # où Windows note Edge
 
 # Pour ajouter un site : une nouvelle ligne, avec son nom et son adresse https.
 # Pour ajouter une app : tape Get-StartApps dans PowerShell et recopie son « AppID ».
@@ -58,8 +56,7 @@ OUTIL_FERMER = {  # la fiche de la deuxième action : fermer
 def ouvrir_site(adresse):  # adresse = l'adresse https du site
     """Ouvre un site dans sa propre fenêtre Edge, pour pouvoir le fermer sans tes onglets."""
     try:  # « essaie » de trouver Edge
-        edge = winreg.QueryValue(winreg.HKEY_LOCAL_MACHINE, EDGE)  # le chemin du programme
-        subprocess.Popen([edge, f"--app={adresse}"])  # --app = une fenêtre sans onglets
+        fenetres.ouvrir_edge(adresse)  # avec ton compte Edge habituel
     except OSError:  # Edge est introuvable
         os.startfile(adresse)  # alors on l'ouvre comme avant, dans ton navigateur
 
@@ -89,6 +86,9 @@ def fermer(nom):  # nom = ce que Gemini demande de fermer
     if not signe:  # tu as ajouté une app dans LISTE, mais pas dans SIGNES
         return f"I do not know how to close {nom} yet."  # on le signale
     avant, apres = fenetres.fermer(signe)  # combien de fenêtres avant, et combien après
+    if nom == "YouTube":  # les vidéos lancées par JARVIS sont dans un autre Edge
+        avant_videos, apres_videos = fenetres.fermer(videos.SIGNE)  # on les ferme aussi
+        avant, apres = avant + avant_videos, apres + apres_videos  # et on additionne
     if not avant and site:  # le site est peut-être dans un onglet, mais on n'y touche pas
         return f"{nom} has no window of its own. If it is in a browser tab, close it yourself."
     if not avant:  # aucune fenêtre trouvée
